@@ -4,6 +4,11 @@ const chalk = require('chalk').default
 
 const notesPath = path.join(__dirname, 'db.json')
 
+async function getNotes() {
+    const notes = await fs.readFile(notesPath, {encoding: 'utf-8'})
+    return Array.isArray(JSON.parse(notes)) ? JSON.parse(notes) : []
+}
+
 async function addNote(title) {
     const notes = await getNotes()
     const note = {
@@ -15,12 +20,6 @@ async function addNote(title) {
 
     await saveNotes(notes)
     console.log(chalk.bgGreen('Note was added!'))
-}
-
-async function getNotes() {
-    const notes = await fs.readFile(notesPath, {encoding: 'utf-8'})
-
-    return Array.isArray(JSON.parse(notes)) ? JSON.parse(notes) : []
 }
 
 async function saveNotes(notes) {
@@ -49,6 +48,20 @@ async function removeNote(id) {
     console.log(chalk.bgRed(`Note with id='${id}' has been removed`))
 }
 
+async function editNote(id, title) {
+    let notes = await getNotes()
+    const note = notes.find(note => note.id === id)
+
+    if (!note) {
+        console.log(chalk.bgRed(`Note not found`))
+    }
+
+    note.title = title
+
+    await saveNotes(notes)
+    console.log(chalk.bgGreen(`Note updated`))
+}
+
 module.exports = {
-    addNote, printNotes, removeNote
+    addNote, getNotes, removeNote, editNote
 }
